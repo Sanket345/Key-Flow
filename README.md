@@ -1,25 +1,21 @@
-# ⌨️ TypeFlow
+# ⌨️ KeyFlow
 
-A modern typing speed test built with **React** and **Vite**. Practice typing with English text or real programming language snippets while tracking your speed and accuracy in real time.
+A typing speed test built with React and Vite. Practice English text or programming language snippets while improving your typing speed and accuracy.
 
-🌐 **Live Demo:** https://key-flow-henna.vercel.app/
+🌐 Live Demo: https://key-flow-henna.vercel.app/
 
 ---
 
 ## Features
 
-- Multiple typing modes
-  - English
-  - C++
-  - Java
-  - Python
+- English typing mode
+- C++ typing mode
+- Java typing mode
+- Python typing mode
 - Timer options (15s, 30s, 60s, 120s)
-- Live WPM and accuracy tracking
 - Character-by-character highlighting
-- Results summary after each test
-- Random text/code snippets
-- Responsive design
-- **Esc** key to restart the test
+- Random text and code snippets
+- Press **Esc** to restart the test
 
 ---
 
@@ -28,7 +24,7 @@ A modern typing speed test built with **React** and **Vite**. Practice typing wi
 - React
 - Vite
 - JavaScript
-- CSS
+- Tailwind CSS
 
 ---
 
@@ -58,7 +54,7 @@ http://localhost:5173
 npm run build
 ```
 
-To preview the production build:
+Preview the production build:
 
 ```bash
 npm run preview
@@ -72,17 +68,7 @@ npm run preview
 src/
 ├── assets/
 ├── components/
-│   ├── Navbar.jsx
-│   ├── LanguageSelector.jsx
-│   ├── TimerSelector.jsx
-│   ├── TypingArea.jsx
-│   ├── Stats.jsx
-│   └── ResultModal.jsx
 ├── data/
-│   ├── english.js
-│   ├── cpp.js
-│   ├── java.js
-│   └── python.js
 ├── App.jsx
 ├── App.css
 ├── index.css
@@ -90,20 +76,16 @@ src/
 
 public/
 └── favicon.svg
-
-index.html
-vite.config.js
-eslint.config.js
 ```
 
 ---
 
 ## Future Improvements
 
-- Store personal best scores
-- Add more programming languages
+- Personal best scores
+- More programming languages
 - Dark/Light mode
-- User authentication
+- User profiles
 - Leaderboard
 
 ---
