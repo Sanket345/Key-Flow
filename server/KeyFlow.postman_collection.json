@@ -1,0 +1,362 @@
+{
+  "info": {
+    "name": "KeyFlow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:5000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "POST /auth/signup",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/signup",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"tester\", \"email\": \"tester@example.org\", \"password\": \"example123\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /auth/login",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"tester@example.org\", \"password\": \"example123\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /auth/logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/logout",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET /auth/me",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/auth/me",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PATCH /auth/profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/auth/profile",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"tester2\"}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /auth/password",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/auth/password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"currentPassword\": \"example123\", \"password\": \"newExample123\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /auth/forgot-password",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/forgot-password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"tester@example.org\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /auth/reset-password",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/reset-password",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"token\": \"{{token}}\", \"password\": \"newExample123\"}"
+        }
+      }
+    },
+    {
+      "name": "GET /test/snippet?language=english",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/test/snippet?language=english",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"snippetId\", pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /test/start",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/test/start",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"snippetId\": \"{{snippetId}}\", \"duration\": 15}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"sessionId\", pm.response.json().sessionId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /test/submit",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/test/submit",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"sessionId\": \"{{sessionId}}\", \"typedText\": \"Hello\"}"
+        }
+      }
+    },
+    {
+      "name": "GET /test/history?page=1&limit=20&language=cpp&duration=60&sort=wpm&order=desc",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/test/history?page=1&limit=20&language=cpp&duration=60&sort=wpm&order=desc",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DELETE /test/:id",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/test/{{sessionId}}",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET /test/stats",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/test/stats",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-KeyFlow",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    }
+  ]
+}

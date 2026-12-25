@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Backend
+server/node_modules/
+server/.env
+
+# Vercel
+.vercel
