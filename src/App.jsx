@@ -4,11 +4,41 @@ import TimerSelector from "./components/TimerSelector";
 import TypingArea from "./components/TypingArea";
 import Stats from "./components/Stats";
 import ResultModal from "./components/ResultModal";
-import { useState } from "react";
+import { useAuth } from "./context/AuthContext";
+import { useState, useEffect } from "react";
+
+import { Routes, Route, Navigate } from "react-router-dom";
+import AuthPage from "./pages/AuthPage";
+import Dashboard from "./pages/Dashboard";
+import Profile from "./pages/Profile";
+import Recovery from "./pages/Recovery";
 
 function App() {
+  return (
+    <div className="page">
+      <Navbar />
+      <Routes>
+        <Route path="/forgot-password" element={<Recovery key="forgot" />} />
+        <Route
+          path="/reset-password"
+          element={<Recovery key="reset" reset />}
+        />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/" element={<TypingHome />} />
+        <Route path="/login" element={<AuthPage key="login" />} />
+        <Route path="/signup" element={<AuthPage key="signup" signupMode />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
+  );
+}
+
+function TypingHome() {
   const [time, setTime] = useState(30);
   const [selectedLanguage, setSelectedLanguage] = useState("English");
+  const { user, loading } = useAuth();
+  const [closed, setClosed] = useState(false);
   const [resetKey, setResetKey] = useState(0);
 
   const [liveStats, setLiveStats] = useState({
@@ -22,29 +52,25 @@ function App() {
     isDone: false,
   });
 
-  function handleRestart() {
-    setResetKey((prev) => prev + 1);
-    setLiveStats((prev) => ({
-      ...prev,
-      wpm: 0,
-      accuracy: 0,
-      correctChars: 0,
-      mistakes: 0,
-      totalChars: 0,
-      timeLeft: time,
-      isTyping: false,
-      isDone: false,
-    }));
-  }
-
-  function handleCloseModal() {
-    setLiveStats((prev) => ({ ...prev, isDone: false }));
-  }
-
+  useEffect(() => {
+    function restart(event) {
+      if (event.key === "Escape") setResetKey((k) => k + 1);
+    }
+    window.addEventListener("keydown", restart);
+    return () => window.removeEventListener("keydown", restart);
+  }, []);
+  const attemptKey = JSON.stringify([
+    user?.id,
+    selectedLanguage,
+    time,
+    resetKey,
+  ]);
+  useEffect(() => {
+    setClosed(false);
+  }, [attemptKey]);
+  if (loading) return <main role="status">Checking your session…</main>;
   return (
-    <div className="page">
-      <Navbar />
-
+    <>
       <main>
         <div className="hero">
           <h1>
@@ -69,7 +95,8 @@ function App() {
         </div>
 
         <TypingArea
-          key={resetKey}
+          key={attemptKey}
+          signedIn={Boolean(user)}
           selectedLanguage={selectedLanguage}
           time={time}
           onStatsChange={setLiveStats}
@@ -86,16 +113,17 @@ function App() {
 
       <footer>KeyFlow</footer>
 
-      {liveStats.isDone && (
+      {liveStats.isDone && !closed && (
         <ResultModal
           wpm={liveStats.wpm}
           accuracy={liveStats.accuracy}
           mistakes={liveStats.mistakes}
-          onRestart={handleRestart}
-          onClose={handleCloseModal}
+          save={liveStats.save}
+          onRestart={() => setResetKey((k) => k + 1)}
+          onClose={() => setClosed(true)}
         />
       )}
-    </div>
+    </>
   );
 }
 

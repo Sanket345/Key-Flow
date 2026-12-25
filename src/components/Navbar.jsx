@@ -1,8 +1,26 @@
+import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
+
 function Navbar() {
+  const { user, loading, logout } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function signOut() {
+    setBusy(true);
+    setError("");
+    try {
+      await logout();
+    } catch {
+      setError("Could not log out. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <header>
       <div className="nav-inner">
-        <div className="logo">
+        <Link className="logo" to="/">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
             <defs>
               <linearGradient
@@ -33,7 +51,34 @@ function Navbar() {
           <span className="wordmark">
             Key<span className="wordmark-grad">Flow</span>
           </span>
-        </div>
+        </Link>
+        <nav className="account-nav" aria-label="Account">
+          {loading ? (
+            <span>Loading…</span>
+          ) : user ? (
+            <>
+              <Link to="/dashboard">Dashboard</Link>
+              <Link
+                to="/profile"
+                className="account-name"
+                title={user.username}
+              >
+                {user.username}
+              </Link>
+              <button disabled={busy} onClick={signOut}>
+                {busy ? "Logging out…" : "Log out"}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">Log in</Link>
+              <Link className="account-primary" to="/signup">
+                Sign up
+              </Link>
+            </>
+          )}
+          {error && <span role="alert">{error}</span>}
+        </nav>
       </div>
     </header>
   );

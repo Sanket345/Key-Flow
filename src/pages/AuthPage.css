@@ -1,0 +1,113 @@
+.nav-inner,
+.account-nav {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.account-nav {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.account-nav button,
+.account-primary {
+  cursor: pointer;
+}
+.account-name {
+  max-width: 32vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--accent-2);
+}
+.account-primary {
+  display: inline-block;
+  padding: 10px 18px;
+  background: #6445db;
+  color: white;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.account-primary:hover {
+  background: #7252ee;
+}
+.account-nav button:disabled,
+.account-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.account-page {
+  max-width: 500px;
+  padding: clamp(28px, 8vh, 90px) 16px;
+}
+.account-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: clamp(22px, 5vw, 38px);
+  box-shadow: 0 20px 60px #0003;
+}
+.account-card h1 {
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.account-card p,
+.account-card small {
+  color: #acb3d2;
+  font-weight: 500;
+}
+.account-card p {
+  margin: 8px 0 18px;
+}
+.account-card a,
+.account-nav a:not(.account-primary):hover {
+  color: var(--accent-2);
+}
+.account-card a:hover {
+  text-decoration: underline;
+}
+.account-card form {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0;
+}
+.account-card label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.account-card input {
+  border: 1px solid #454963;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--text);
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.account-card input:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+.account-card [role="alert"],
+.account-nav [role="alert"] {
+  color: #ff91a4;
+}
+@media (max-width: 520px) {
+  .nav-inner {
+    padding: 14px 12px;
+    gap: 8px;
+  }
+  .account-nav {
+    gap: 10px;
+    font-size: 0.875rem;
+  }
+  .account-nav .account-primary {
+    padding: 8px 12px;
+  }
+  .account-card form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

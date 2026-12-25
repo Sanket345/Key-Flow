@@ -1,3 +1,4 @@
+import api from "../services/api";
 import { useState, useEffect, useRef } from "react";
 import { englishSnippets } from "../data/english";
 import { javaSnippets } from "../data/java";
@@ -11,8 +12,12 @@ const SNIPPET_MAP = {
   python: pythonSnippets,
 };
 
-function TypingArea({ selectedLanguage, time, onStatsChange }) {
-  const [currentSnippet, setCurrentSnippet] = useState("");
+function TypingArea({ selectedLanguage, time, signedIn, onStatsChange }) {
+  const [snippet, setSnippet] = useState(null);
+  const currentSnippet = snippet?.text ?? "";
+  const [save, setSave] = useState(null);
+  const session = useRef(null);
+  const finalText = useRef("");
   const [typedText, setTypedText] = useState("");
   const [mistakes, setMistakes] = useState(0);
   const [timeLeft, setTimeLeft] = useState(time);
@@ -20,7 +25,7 @@ function TypingArea({ selectedLanguage, time, onStatsChange }) {
   const [isDone, setIsDone] = useState(false);
 
   const inputRef = useRef(null);
-  const intervalRef = useRef(null);
+
   const endTimeRef = useRef(null);
 
   const currentIndex = typedText.length;
@@ -32,64 +37,59 @@ function TypingArea({ selectedLanguage, time, onStatsChange }) {
     return pool[randomIndex];
   }
 
-  function resetTest() {
-    clearInterval(intervalRef.current);
-    intervalRef.current = null;
-    endTimeRef.current = null;
-
-    setCurrentSnippet(pickSnippet(selectedLanguage));
-    setTypedText("");
-    setMistakes(0);
-    setTimeLeft(time);
-    setIsTyping(false);
-    setIsDone(false);
-    inputRef.current?.focus();
-  }
+  // App remounts this component for every restart, mode or account change.
+  useEffect(() => {
+    const controller = new AbortController();
+    const local = () => ({ text: pickSnippet(selectedLanguage) });
+    if (!signedIn) setSnippet(local());
+    else
+      api
+        .get("/test/snippet", {
+          params: { language: selectedLanguage.toLowerCase() },
+          signal: controller.signal,
+        })
+        .then(({ data }) => {
+          if (!controller.signal.aborted) setSnippet(data);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSnippet(local());
+        });
+    return () => controller.abort();
+  }, [selectedLanguage, signedIn]);
 
   useEffect(() => {
-    resetTest();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, time]);
+    if (snippet) inputRef.current?.focus();
+  }, [snippet]);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    function handleEscKeyDown(e) {
-      if (e.key === "Escape") resetTest();
-    }
-    window.addEventListener("keydown", handleEscKeyDown);
-    return () => window.removeEventListener("keydown", handleEscKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLanguage, time]);
-
-  useEffect(() => {
-    if (!isTyping || isDone) return;
-
-    if (endTimeRef.current === null) {
-      endTimeRef.current = Date.now() + timeLeft * 1000;
-    }
-
-    intervalRef.current = setInterval(() => {
-      const remainingMs = endTimeRef.current - Date.now();
-      const remainingSec = Math.max(0, Math.round(remainingMs / 1000));
-      setTimeLeft(remainingSec);
-
-      if (remainingSec <= 0) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-        setIsTyping(false);
-        setIsDone(true);
-      }
-    }, 250);
-
-    return () => {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isTyping, isDone]);
+    if (!isTyping) return;
+    const timer = setInterval(() => {
+      const left = Math.max(
+        0,
+        Math.ceil((endTimeRef.current - Date.now()) / 1000),
+      );
+      setTimeLeft(left);
+      if (left > 0) return;
+      clearInterval(timer);
+      setIsTyping(false);
+      setIsDone(true);
+      const text = finalText.current;
+      if (!signedIn)
+        return setSave({
+          message: "Guest practice · Sign in to save future runs.",
+        });
+      if (!text) return setSave({ message: "No text to save." });
+      if (!session.current)
+        return setSave({
+          message: "Practice only · Passage unavailable online.",
+          failed: true,
+        });
+      setSave({ message: "Saving result…" });
+      // Complete a finished run even if Run Again unmounts this component.
+      saveRun(session.current, text).then(setSave);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [isTyping, signedIn]);
 
   useEffect(() => {
     const totalChars = typedText.length;
@@ -102,8 +102,9 @@ function TypingArea({ selectedLanguage, time, onStatsChange }) {
     const accuracy = totalChars > 0 ? (correctChars / totalChars) * 100 : 0;
 
     onStatsChange?.({
-      wpm,
-      accuracy,
+      save,
+      wpm: save?.result?.wpm ?? wpm,
+      accuracy: save?.result?.accuracy ?? accuracy,
       correctChars,
       mistakes,
       totalChars,
@@ -111,15 +112,41 @@ function TypingArea({ selectedLanguage, time, onStatsChange }) {
       isTyping,
       isDone,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typedText, mistakes, timeLeft, isTyping, isDone]);
+  }, [
+    typedText,
+    mistakes,
+    timeLeft,
+    isTyping,
+    isDone,
+    currentSnippet,
+    time,
+    onStatsChange,
+    save,
+  ]);
 
   function handleTyping(e) {
-    if (isDone) return;
-    if (!isTyping) setIsTyping(true);
-
+    if (
+      !snippet ||
+      isDone ||
+      (endTimeRef.current && Date.now() >= endTimeRef.current)
+    )
+      return;
     const value = e.target.value;
-
+    if (value.length > currentSnippet.length) return;
+    if (!endTimeRef.current && value.length) {
+      endTimeRef.current = Date.now() + Number(time) * 1000;
+      setIsTyping(true);
+      if (signedIn && snippet._id) {
+        session.current = api
+          .post("/test/start", {
+            snippetId: snippet._id,
+            duration: Number(time),
+          })
+          .then(({ data }) => ({ id: data.sessionId }))
+          .catch((error) => ({ error }));
+      }
+    }
+    finalText.current = value;
     if (
       value.length > typedText.length &&
       value[value.length - 1] !== currentSnippet[value.length - 1]
@@ -149,6 +176,10 @@ function TypingArea({ selectedLanguage, time, onStatsChange }) {
         <span className="unit">s</span>
       </div>
 
+      {!snippet && <p role="status">Loading passage…</p>}
+      {signedIn && snippet && !snippet._id && (
+        <p role="alert">Offline practice only. Press Esc to retry.</p>
+      )}
       <div className="type-text">
         {characters.map((char, index) => {
           let className = "";
@@ -169,7 +200,9 @@ function TypingArea({ selectedLanguage, time, onStatsChange }) {
           value={typedText}
           onChange={handleTyping}
           onKeyDown={handleKeyDown}
-          disabled={isDone}
+          aria-label="Typing test"
+          maxLength={currentSnippet.length}
+          disabled={isDone || !snippet}
           spellCheck={false}
           className="typing-input"
         />
@@ -192,4 +225,31 @@ function TypingArea({ selectedLanguage, time, onStatsChange }) {
   );
 }
 
+async function saveRun(start, text) {
+  try {
+    const { id, error } = await start;
+    if (error) throw error;
+    const payload = { sessionId: id, typedText: text };
+    let response;
+    try {
+      response = await api.post("/test/submit", payload);
+    } catch (err) {
+      // A delayed start request can leave the server timer slightly behind.
+      if (err.response?.data?.error !== "Too early") throw err;
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      response = await api.post("/test/submit", payload);
+    }
+    const { result, newPersonalBest } = response.data;
+    return { result, best: newPersonalBest, message: "Result saved" };
+  } catch (err) {
+    return {
+      failed: true,
+      message:
+        err.response?.status === 401
+          ? "Session expired. Sign in again."
+          : "Could not confirm save. " +
+            (err.response?.data?.error ?? "Check your connection."),
+    };
+  }
+}
 export default TypingArea;
